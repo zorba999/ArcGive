@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================
+   ArcGive — editorial CSS layer
+   ========================================================== */
+
+@layer base {
+  :root {
+    --bg:       #F5F1E8;
+    --bg-soft: #ECE6D5;
+    --fg:       #0E0E0C;
+    --fg-soft: #1B1B18;
+    --rule:     #0E0E0C;
+    --rule-dim: rgba(14, 14, 12, 0.18);
+    --slug:     #B98A4B;
+    --accent:   #1F4A3A;
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg:       #0E0E0C;
+    --bg-soft: #1B1B18;
+    --fg:       #F5F1E8;
+    --fg-soft: #ECE6D5;
+    --rule:     #F5F1E8;
+    --rule-dim: rgba(245, 241, 232, 0.22);
+    --slug:     #D4AC7B;
+    --accent:   #6FAE92;
+    color-scheme: dark;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1, h2, h3, h4, h5, .display {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-feature-settings: "ss01", "ss02", "onum";
+    letter-spacing: -0.01em;
+  }
+
+  .numeric, code, kbd, samp, pre {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-feature-settings: "tnum";
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .rule {
+    height: 1px;
+    background: var(--rule);
+    width: 100%;
+  }
+
+  .rule-dim {
+    height: 1px;
+    background: var(--rule-dim);
+    width: 100%;
+  }
+
+  .container-edit {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-edit { padding-inline: 2rem; }
+  }
+
+  .standfirst {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    color: var(--fg-soft);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--fg);
+    color: var(--bg);
+    border: 1px solid var(--fg);
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: opacity 120ms ease;
+  }
+  .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--rule);
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: background 120ms ease;
+  }
+  .btn-ghost:hover:not(:disabled) { background: var(--bg-soft); }
+  .btn-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .field {
+    width: 100%;
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--rule);
+    padding: 0.75rem 0.875rem;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 0.9375rem;
+    outline: none;
+    transition: border-color 120ms ease;
+  }
+  .field:focus { border-color: var(--slug); }
+  .field::placeholder { color: var(--fg-soft); opacity: 0.5; }
+
+  textarea.field { resize: vertical; min-height: 6rem; }
+
+  /* Native <select> dropdown panel: force themed colors so the popup
+     doesn't fall back to white-on-white in dark mode. */
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 16px) 50%,
+      calc(100% - 11px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 2rem;
+  }
+  select.field option {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+  select.field option:checked,
+  select.field option:hover {
+    background-color: var(--bg-soft);
+    color: var(--fg);
+  }
+
+  .label-eyebrow {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+
+  /* Bold financial-newspaper masthead title */
+  .masthead {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+  }
+}
+
+@layer utilities {
+  .halftone {
+    background-image:
+      radial-gradient(circle, var(--rule-dim) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+
+  .text-balance { text-wrap: balance; }
+}

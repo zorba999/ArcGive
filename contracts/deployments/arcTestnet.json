@@ -1,0 +1,11 @@
+{
+  "contract": "ArcGive",
+  "network": "arcTestnet",
+  "chainId": 5042002,
+  "address": "0xB8B661cF8D0842EAe6d811266b013E70c26DA2CD",
+  "owner": "0x69B14186673888eE545DCdAF6b2806bE553acCbF",
+  "feeBps": 200,
+  "deployer": "0x69B14186673888eE545DCdAF6b2806bE553acCbF",
+  "txHash": "0xa13dc128f027f3f80139e9f75f2fe7ec8f4f5249f6aa088411a4e5044a3832c9",
+  "deployedAt": "2026-05-22T21:01:37.217Z"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "arcgive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ArcGive — onchain donation marketplace on ARC testnet (USDC-native).",
+  "scripts": {
+    "dev": "npm --workspace frontend run dev",
+    "build": "npm --workspace frontend run build",
+    "start": "npm --workspace frontend run start",
+    "lint": "npm --workspace frontend run lint",
+    "brand": "node brand/export-brand.mjs",
+    "compile": "npm --workspace contracts run compile",
+    "test:contracts": "npm --workspace contracts run test",
+    "deploy:contracts": "npm --workspace contracts run deploy:arc-testnet",
+    "seed:contracts": "npm --workspace contracts run seed:arc-testnet"
+  },
+  "workspaces": [
+    "contracts",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
