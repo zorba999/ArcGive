@@ -66,6 +66,7 @@ export function DonateForm({
   const allowance = useReadContract({
     address: EURC_TOKEN_ADDRESS,
     abi: erc20Abi,
+    chainId: arcTestnet.id,
     functionName: "allowance",
     args: address ? [address, targetContract.address] : undefined,
     query: { enabled: isEurc && !!address, staleTime: 5_000 },

@@ -42,7 +42,7 @@ export function Comments({
   source: CampaignSource;
   campaignId: bigint;
 }) {
-  const client = usePublicClient();
+  const client = usePublicClient({ chainId: arcTestnet.id });
   const [items, setItems] = useState<Comment[] | null>(null);
   const [body, setBody] = useState("");
   const [err, setErr] = useState<string | null>(null);

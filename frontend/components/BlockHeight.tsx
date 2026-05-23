@@ -1,9 +1,13 @@
 "use client";
 
 import { useBlockNumber } from "wagmi";
+import { arcTestnet } from "@/lib/arc";
 
 export function BlockHeight() {
-  const { data, isError } = useBlockNumber({ watch: true });
+  const { data, isError } = useBlockNumber({
+    chainId: arcTestnet.id,
+    watch: true,
+  });
   if (isError || data === undefined) {
     return (
       <span className="numeric text-xs opacity-50">

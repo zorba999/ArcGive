@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAccount, usePublicClient } from "wagmi";
 import { useAllCampaigns } from "@/lib/hooks";
 import { fetchEventsChunked, contractForSource } from "@/lib/events";
+import { arcTestnet } from "@/lib/arc";
 import {
   type CampaignSource,
   composeId,
@@ -26,7 +27,7 @@ type DonationRow = {
 export default function MePage() {
   const { address, isConnected } = useAccount();
   const { campaigns } = useAllCampaigns();
-  const client = usePublicClient();
+  const client = usePublicClient({ chainId: arcTestnet.id });
   const [donations, setDonations] = useState<DonationRow[] | null>(null);
 
   const mine = useMemo(() => {

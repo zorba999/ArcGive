@@ -13,8 +13,14 @@ import {
   withSource,
 } from "./contract";
 import { arcGiveEurc } from "./contracts-extra";
+import { arcTestnet } from "./arc";
 
 const PAGE = 100n;
+/** Pin every contract read to ARC's transport, regardless of which chain
+ *  the connected wallet currently has selected. Without this, a user whose
+ *  wallet is on Ethereum mainnet sees empty results because wagmi defaults
+ *  to the connected chain. */
+const ARC = arcTestnet.id;
 
 /** The two ledger ABIs aren't structurally identical at the type level even
  *  though every function we call is shared. Narrow to `any` here so the
@@ -29,11 +35,13 @@ function contractFor(source: CampaignSource): { address: `0x${string}`; abi: any
 export function useAllCampaigns() {
   const usdcTotal = useReadContract({
     ...arcGive,
+    chainId: ARC,
     functionName: "totalCampaigns",
     query: { staleTime: 15_000 },
   });
   const eurcTotal = useReadContract({
     ...arcGiveEurc,
+    chainId: ARC,
     functionName: "totalCampaigns",
     query: { staleTime: 15_000 },
   });
@@ -52,6 +60,7 @@ export function useAllCampaigns() {
     allowFailure: false,
     contracts: pages.map((p) => ({
       ...contractFor(p.source),
+      chainId: ARC,
       functionName: "listCampaigns",
       args: [p.offset, p.limit],
     })) as any,
@@ -87,6 +96,7 @@ export function useCampaign(source: CampaignSource | undefined, id: bigint | und
   const cfg = source ? contractFor(source) : arcGive;
   const r = useReadContract({
     ...cfg,
+    chainId: ARC,
     functionName: "getCampaign",
     args: id !== undefined && source !== undefined ? [id] : undefined,
     query: { enabled: id !== undefined && source !== undefined, staleTime: 10_000 },
@@ -105,6 +115,7 @@ export function useContributions(
   const cfg = source ? contractFor(source) : arcGive;
   return useReadContract({
     ...cfg,
+    chainId: ARC,
     functionName: "contributions",
     args: id !== undefined && donor ? [id, donor] : undefined,
     query: { enabled: id !== undefined && !!donor && !!source },
@@ -119,6 +130,7 @@ export function useRefunded(
   const cfg = source ? contractFor(source) : arcGive;
   return useReadContract({
     ...cfg,
+    chainId: ARC,
     functionName: "refunded",
     args: id !== undefined && donor ? [id, donor] : undefined,
     query: { enabled: id !== undefined && !!donor && !!source },
@@ -132,6 +144,7 @@ export function useIsRefundable(
   const cfg = source ? contractFor(source) : arcGive;
   return useReadContract({
     ...cfg,
+    chainId: ARC,
     functionName: "isRefundable",
     args: id !== undefined ? [id] : undefined,
     query: { enabled: id !== undefined && !!source, staleTime: 5_000 },

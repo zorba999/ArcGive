@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePublicClient } from "wagmi";
 import { type CampaignSource, decimalsFor, currencySymbol } from "@/lib/contract";
+import { arcTestnet } from "@/lib/arc";
 import { cleanText, formatAmount, formatDateTime } from "@/lib/format";
 import { fetchEventsChunked, contractForSource } from "@/lib/events";
 import { Jazzicon } from "./Jazzicon";
@@ -25,7 +26,7 @@ export function ActivityFeed({
   source: CampaignSource;
   campaignId: bigint;
 }) {
-  const client = usePublicClient();
+  const client = usePublicClient({ chainId: arcTestnet.id });
   const [items, setItems] = useState<Item[] | null>(null);
   const dec = decimalsFor(source);
   const sym = currencySymbol(source);

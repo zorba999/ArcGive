@@ -7,6 +7,7 @@ import {
   decimalsFor,
   currencySymbol,
 } from "@/lib/contract";
+import { arcTestnet } from "@/lib/arc";
 import { fetchEventsChunked, contractForSource } from "@/lib/events";
 import { formatAmount } from "@/lib/format";
 import { AddressLabel } from "./AddressLabel";
@@ -30,7 +31,7 @@ export function Leaderboard({
   campaignId?: bigint;
   limit?: number;
 }) {
-  const client = usePublicClient();
+  const client = usePublicClient({ chainId: arcTestnet.id });
   const [rows, setRows] = useState<Row[] | null>(null);
 
   useEffect(() => {

@@ -8,6 +8,7 @@ import {
   currencySymbol,
   decimalsFor,
 } from "@/lib/contract";
+import { arcTestnet } from "@/lib/arc";
 import { cleanText, formatAmount, formatDateTime } from "@/lib/format";
 import { fetchEventsChunked, contractForSource } from "@/lib/events";
 import { AddressLabel } from "./AddressLabel";
@@ -25,7 +26,7 @@ type Donation = {
 const LOOKBACK = 90_000n;
 
 export function Marquee() {
-  const client = usePublicClient();
+  const client = usePublicClient({ chainId: arcTestnet.id });
   const [items, setItems] = useState<Donation[]>([]);
 
   useEffect(() => {
