@@ -6,31 +6,52 @@ import {
   useReadContracts,
   useWatchContractEvent,
 } from "wagmi";
-import { arcGive, type Campaign } from "./contract";
+import {
+  arcGive,
+  type Campaign,
+  type CampaignSource,
+  withSource,
+} from "./contract";
+import { arcGiveEurc } from "./contracts-extra";
 
 const PAGE = 100n;
 
-/** Returns ALL campaigns by paging via listCampaigns. */
+/** The two ledger ABIs aren't structurally identical at the type level even
+ *  though every function we call is shared. Narrow to `any` here so the
+ *  source switch is ergonomic at call sites. */
+function contractFor(source: CampaignSource): { address: `0x${string}`; abi: any } {
+  return source === "eurc"
+    ? { address: arcGiveEurc.address, abi: arcGiveEurc.abi as any }
+    : { address: arcGive.address,     abi: arcGive.abi as any };
+}
+
+/** Fetch ALL campaigns from both ledgers (USDC + EURC), merged. */
 export function useAllCampaigns() {
-  const total = useReadContract({
+  const usdcTotal = useReadContract({
     ...arcGive,
     functionName: "totalCampaigns",
     query: { staleTime: 15_000 },
   });
+  const eurcTotal = useReadContract({
+    ...arcGiveEurc,
+    functionName: "totalCampaigns",
+    query: { staleTime: 15_000 },
+  });
 
-  const n = total.data ?? 0n;
+  const nU = usdcTotal.data ?? 0n;
+  const nE = eurcTotal.data ?? 0n;
+
   const pages = useMemo(() => {
-    const out: { offset: bigint; limit: bigint }[] = [];
-    for (let off = 0n; off < n; off += PAGE) {
-      out.push({ offset: off, limit: PAGE });
-    }
+    const out: { source: CampaignSource; offset: bigint; limit: bigint }[] = [];
+    for (let o = 0n; o < nU; o += PAGE) out.push({ source: "usdc", offset: o, limit: PAGE });
+    for (let o = 0n; o < nE; o += PAGE) out.push({ source: "eurc", offset: o, limit: PAGE });
     return out;
-  }, [n]);
+  }, [nU, nE]);
 
   const list = useReadContracts({
     allowFailure: false,
     contracts: pages.map((p) => ({
-      ...arcGive,
+      ...contractFor(p.source),
       functionName: "listCampaigns",
       args: [p.offset, p.limit],
     })) as any,
@@ -39,58 +60,85 @@ export function useAllCampaigns() {
 
   const campaigns: Campaign[] = useMemo(() => {
     if (!list.data) return [];
-    return (list.data as unknown as Campaign[][]).flat();
-  }, [list.data]);
+    const flat: Campaign[] = [];
+    (list.data as unknown as any[]).forEach((page, i) => {
+      const source = pages[i]?.source ?? "usdc";
+      for (const raw of page) flat.push(withSource(raw, source));
+    });
+    return flat;
+  }, [list.data, pages]);
 
   return {
     campaigns,
-    total: n,
-    isLoading: total.isLoading || list.isLoading,
+    total: nU + nE,
+    usdcTotal: nU,
+    eurcTotal: nE,
+    isLoading: usdcTotal.isLoading || eurcTotal.isLoading || list.isLoading,
     refetch: () => {
-      total.refetch();
+      usdcTotal.refetch();
+      eurcTotal.refetch();
       list.refetch();
     },
   };
 }
 
-/** Reads a single campaign by id. */
-export function useCampaign(id: bigint | undefined) {
-  return useReadContract({
-    ...arcGive,
+/** Reads a single campaign by source + id. */
+export function useCampaign(source: CampaignSource | undefined, id: bigint | undefined) {
+  const cfg = source ? contractFor(source) : arcGive;
+  const r = useReadContract({
+    ...cfg,
     functionName: "getCampaign",
-    args: id !== undefined ? [id] : undefined,
-    query: { enabled: id !== undefined, staleTime: 10_000 },
+    args: id !== undefined && source !== undefined ? [id] : undefined,
+    query: { enabled: id !== undefined && source !== undefined, staleTime: 10_000 },
   });
+  return {
+    ...r,
+    campaign: r.data && source ? withSource(r.data, source) : undefined,
+  };
 }
 
-export function useContributions(id: bigint | undefined, donor?: `0x${string}`) {
+export function useContributions(
+  source: CampaignSource | undefined,
+  id: bigint | undefined,
+  donor?: `0x${string}`
+) {
+  const cfg = source ? contractFor(source) : arcGive;
   return useReadContract({
-    ...arcGive,
+    ...cfg,
     functionName: "contributions",
     args: id !== undefined && donor ? [id, donor] : undefined,
-    query: { enabled: id !== undefined && !!donor },
+    query: { enabled: id !== undefined && !!donor && !!source },
   });
 }
 
-export function useRefunded(id: bigint | undefined, donor?: `0x${string}`) {
+export function useRefunded(
+  source: CampaignSource | undefined,
+  id: bigint | undefined,
+  donor?: `0x${string}`
+) {
+  const cfg = source ? contractFor(source) : arcGive;
   return useReadContract({
-    ...arcGive,
+    ...cfg,
     functionName: "refunded",
     args: id !== undefined && donor ? [id, donor] : undefined,
-    query: { enabled: id !== undefined && !!donor },
+    query: { enabled: id !== undefined && !!donor && !!source },
   });
 }
 
-export function useIsRefundable(id: bigint | undefined) {
+export function useIsRefundable(
+  source: CampaignSource | undefined,
+  id: bigint | undefined
+) {
+  const cfg = source ? contractFor(source) : arcGive;
   return useReadContract({
-    ...arcGive,
+    ...cfg,
     functionName: "isRefundable",
     args: id !== undefined ? [id] : undefined,
-    query: { enabled: id !== undefined, staleTime: 5_000 },
+    query: { enabled: id !== undefined && !!source, staleTime: 5_000 },
   });
 }
 
-/** Subscribe to live DonationReceived events. */
+/** Subscribe to live DonationReceived events on the USDC ledger. */
 export function useDonationStream(
   onDonation: (args: {
     id: bigint;

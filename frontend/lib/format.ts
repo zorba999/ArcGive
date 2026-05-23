@@ -1,33 +1,48 @@
 import { formatUnits, parseUnits } from "viem";
 
 /**
- * On ARC, msg.value (native balance) is denominated in 18-decimal USDC.
- * We treat the on-chain values as native and just pretty-print them as USD.
+ * On ARC, msg.value (native balance) is denominated in 18-decimal USDC,
+ * while EURC and other ERC-20s use 6 decimals. Pass the right one explicitly.
  */
-const NATIVE_DECIMALS = 18;
+const USDC_NATIVE_DECIMALS = 18;
 
-export function formatUsdc(value: bigint, opts?: { maximumFractionDigits?: number }): string {
-  const decimals = opts?.maximumFractionDigits ?? 2;
-  const str = formatUnits(value, NATIVE_DECIMALS);
+/** Format a token amount with thousands separators and up to 2 decimal places. */
+export function formatAmount(
+  value: bigint,
+  decimals: number = USDC_NATIVE_DECIMALS,
+  opts?: { maximumFractionDigits?: number }
+): string {
+  const maxFrac = opts?.maximumFractionDigits ?? 2;
+  const str = formatUnits(value, decimals);
   const num = Number(str);
   if (!Number.isFinite(num)) return str;
   return num.toLocaleString("en-US", {
     minimumFractionDigits: 0,
-    maximumFractionDigits: decimals,
+    maximumFractionDigits: maxFrac,
   });
 }
 
-export function formatUsdcCompact(value: bigint): string {
-  const num = Number(formatUnits(value, NATIVE_DECIMALS));
+export function formatAmountCompact(
+  value: bigint,
+  decimals: number = USDC_NATIVE_DECIMALS
+): string {
+  const num = Number(formatUnits(value, decimals));
   if (!Number.isFinite(num)) return "0";
   if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + "M";
   if (num >= 10_000)    return (num / 1_000).toFixed(1) + "k";
   return num.toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
 
-export function parseUsdc(value: string): bigint {
-  return parseUnits(value.replace(/[, ]/g, "") || "0", NATIVE_DECIMALS);
+export function parseAmount(value: string, decimals: number = USDC_NATIVE_DECIMALS): bigint {
+  return parseUnits(value.replace(/[, ]/g, "") || "0", decimals);
 }
+
+// Back-compat aliases — used by USDC-specific call sites.
+export const formatUsdc = (v: bigint, o?: { maximumFractionDigits?: number }) =>
+  formatAmount(v, USDC_NATIVE_DECIMALS, o);
+export const formatUsdcCompact = (v: bigint) =>
+  formatAmountCompact(v, USDC_NATIVE_DECIMALS);
+export const parseUsdc = (v: string) => parseAmount(v, USDC_NATIVE_DECIMALS);
 
 export function shortAddress(addr: string): string {
   if (!addr) return "";

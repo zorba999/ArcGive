@@ -17,7 +17,7 @@ transaction settles in seconds and is verifiable on the public ledger.
 | **Network** | ARC Testnet (Chain ID `5042002`) |
 | **Live site** | TBD — Vercel deploy pending |
 | **Repo** | This repo |
-| **Contract** | [`0xB8B661cF8D0842EAe6d811266b013E70c26DA2CD`](https://testnet.arcscan.app/address/0xB8B661cF8D0842EAe6d811266b013E70c26DA2CD) |
+| **Contracts** | ArcGive (USDC): [`0xB8B661…D2CD`](https://testnet.arcscan.app/address/0xB8B661cF8D0842EAe6d811266b013E70c26DA2CD) · ArcGiveErc20 (EURC): [`0x5E9861…6FAB`](https://testnet.arcscan.app/address/0x5E9861f3FCf3096aeEe671cb93A49F8C43C66FAB) · ArcGiveComments: [`0xfa1ca0…7adf`](https://testnet.arcscan.app/address/0xfa1ca0B20D5f6bc7DbC13180fCB1aB2777D97adf) |
 | **License** | MIT |
 | **Status** | Live on testnet, mainnet-ready pending audit |
 
@@ -104,11 +104,21 @@ function listCampaigns(uint256, uint256) external view returns (Campaign[]);
 - Hard-capped platform fee (`MAX_FEE_BPS = 500`)
 - Fee taken at withdrawal, not donation — refunds always return 100%
 
+### Companion contracts
+
+- **ArcGiveErc20.sol** — the same shape as ArcGive, but priced in any ERC-20
+  (EURC, USYC, …). Donors approve once, then donate; withdraw / refund use
+  `IERC20.transfer`. Deployed for EURC.
+- **ArcGiveComments.sol** — an immutable, no-storage comment log. Anyone can
+  `post(campaignId, body)`. The front-end indexes the `Posted` events and
+  scopes them per campaign across both ledgers.
+
 ### Tests
 
-18 passing, covering all modes, refund paths, fee accrual, withdrawal
-correctness, pagination, pause behavior, AON cancellation, and metadata
-edits.
+25 passing across three suites (ArcGive: 18, ArcGiveErc20: 4,
+ArcGiveComments: 3), covering all modes, refund paths, fee accrual,
+withdrawal correctness, pagination, pause behavior, AON cancellation,
+metadata edits, EURC approve+donate, and comment-body bounds.
 
 ```
 ArcGive
@@ -138,12 +148,17 @@ light + dark themes.
 ### Highlights
 
 - Live activity feed pulled directly from `DonationReceived` events
-- Marquee ticker streaming real onchain donations
+- Marquee ticker streaming real onchain donations across **both ledgers** (USDC + EURC)
 - Live ARC block height in the masthead
+- ENS resolution for every address (via mainnet read transport — no chain switch)
 - Per-address Jazzicon avatars (deterministic, no external service)
 - 40-segment goal progress with milestone ticks
-- Editorial publishing experience at `/new` with a side-by-side donor preview
-- Personal dashboard at `/me` (campaigns started + donations made)
+- Search typeahead with fuzzy matching on title, body, and category
+- Top supporters leaderboard (per campaign + global, normalized across currencies)
+- Onchain comments section per campaign (separate, immutable contract)
+- Opt-in anonymous donations (soft UI privacy today; ready for ARC's ArcaneVM)
+- Editorial publishing experience at `/new` with a side-by-side donor preview and currency selector (USDC / EURC)
+- Personal dashboard at `/me` (campaigns started + donations across both ledgers)
 - Auto-generated favicon, Apple touch icon, and OG share image
 - Mobile-friendly responsive layout
 - `prefers-reduced-motion` respected

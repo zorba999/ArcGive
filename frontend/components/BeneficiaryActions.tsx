@@ -6,8 +6,15 @@ import {
   useWaitForTransactionReceipt,
   useWriteContract,
 } from "wagmi";
-import { arcGive, type Campaign, CampaignMode } from "@/lib/contract";
-import { formatUsdc, parseUsdc } from "@/lib/format";
+import {
+  arcGive,
+  type Campaign,
+  CampaignMode,
+  decimalsFor,
+  currencySymbol,
+} from "@/lib/contract";
+import { arcGiveEurc } from "@/lib/contracts-extra";
+import { formatAmount } from "@/lib/format";
 
 export function BeneficiaryActions({ c }: { c: Campaign }) {
   const { address } = useAccount();
@@ -27,11 +34,18 @@ export function BeneficiaryActions({ c }: { c: Campaign }) {
     !c.cancelled &&
     (!aon || (now >= c.deadline && c.raised >= c.goal));
 
+  const contract: { address: `0x${string}`; abi: any } =
+    c.source === "eurc"
+      ? { address: arcGiveEurc.address, abi: arcGiveEurc.abi as any }
+      : { address: arcGive.address,     abi: arcGive.abi as any };
+  const dec = decimalsFor(c.source);
+  const sym = currencySymbol(c.source);
+
   async function action(name: "withdraw" | "cancelCampaign") {
     setErr(null);
     try {
       const h = await writeContractAsync({
-        ...arcGive,
+        ...contract,
         functionName: name,
         args: [c.id],
       });
@@ -50,7 +64,7 @@ export function BeneficiaryActions({ c }: { c: Campaign }) {
 
       <div className="text-sm numeric">
         Available to withdraw:{" "}
-        <span className="font-serif text-lg">${formatUsdc(available)}</span>
+        <span className="font-serif text-lg">{sym}{formatAmount(available, dec)}</span>
       </div>
 
       <div className="flex gap-2">

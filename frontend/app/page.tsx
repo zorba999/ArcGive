@@ -8,7 +8,8 @@ import { campaignStatus, type Campaign } from "@/lib/contract";
 import { CampaignCard } from "@/components/CampaignCard";
 import { CampaignFilters, type Sort } from "@/components/CampaignFilters";
 import { Marquee } from "@/components/Marquee";
-import { formatUsdcCompact } from "@/lib/format";
+import { Leaderboard } from "@/components/Leaderboard";
+import { formatAmountCompact } from "@/lib/format";
 
 export default function HomePage() {
   const { campaigns, total, isLoading } = useAllCampaigns();
@@ -35,8 +36,12 @@ export default function HomePage() {
     return arr;
   }, [campaigns, q, category, status, sort]);
 
-  const totalRaised = useMemo(
-    () => campaigns.reduce((acc, c) => acc + c.raised, 0n),
+  const usdcRaised = useMemo(
+    () => campaigns.filter((c) => c.source === "usdc").reduce((a, c) => a + c.raised, 0n),
+    [campaigns]
+  );
+  const eurcRaised = useMemo(
+    () => campaigns.filter((c) => c.source === "eurc").reduce((a, c) => a + c.raised, 0n),
     [campaigns]
   );
   const liveCount = useMemo(
@@ -74,10 +79,11 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="md:col-span-4 grid grid-cols-3 gap-4 border-l md:pl-8 border-[var(--rule-dim)]">
+            <div className="md:col-span-4 grid grid-cols-2 gap-x-4 gap-y-5 border-l md:pl-8 border-[var(--rule-dim)]">
               <Stat label="Campaigns" value={total.toString()} />
               <Stat label="Live"      value={liveCount.toString()} />
-              <Stat label="Raised"    value={`$${formatUsdcCompact(totalRaised)}`} />
+              <Stat label="USDC raised" value={`$${formatAmountCompact(usdcRaised, 18)}`} />
+              <Stat label="EURC raised" value={`€${formatAmountCompact(eurcRaised, 6)}`} />
             </div>
           </div>
         </div>
@@ -95,6 +101,7 @@ export default function HomePage() {
           category={category} setCategory={setCategory}
           status={status} setStatus={setStatus}
           sort={sort} setSort={setSort}
+          campaigns={campaigns}
         />
 
         {isLoading ? (
@@ -104,12 +111,28 @@ export default function HomePage() {
             No campaigns matched. Adjust the filters above.
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-16">
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.map((c) => (
               <CampaignCard key={c.id.toString()} c={c} />
             ))}
           </div>
         )}
+      </section>
+
+      <section className="container-edit mt-16 pb-20">
+        <div className="border-t border-[var(--rule)] pt-10 grid md:grid-cols-3 gap-10">
+          <div className="md:col-span-1">
+            <span className="label-eyebrow">Letters from</span>
+            <h2 className="font-serif text-3xl mt-2">Top supporters</h2>
+            <p className="standfirst mt-3">
+              The donors moving the most onchain across the last 36 hours.
+              Anonymous donations are tallied as one shared row.
+            </p>
+          </div>
+          <div className="md:col-span-2">
+            <Leaderboard limit={10} />
+          </div>
+        </div>
       </section>
     </>
   );

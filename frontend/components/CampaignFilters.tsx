@@ -1,7 +1,8 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
+import type { Campaign } from "@/lib/contract";
+import { SearchTypeahead } from "./SearchTypeahead";
 
 export type Sort = "newest" | "ending-soon" | "most-raised" | "closest-to-goal";
 
@@ -17,22 +18,18 @@ export function CampaignFilters({
   category, setCategory,
   status, setStatus,
   sort, setSort,
+  campaigns,
 }: {
   q: string;        setQ: (v: string) => void;
   category: string; setCategory: (v: string) => void;
   status: string;   setStatus: (v: string) => void;
   sort: Sort;       setSort: (v: Sort) => void;
+  campaigns: Campaign[];
 }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-      <div className="md:col-span-5 relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search titles, causes, beneficiaries…"
-          className="field pl-9"
-        />
+      <div className="md:col-span-5">
+        <SearchTypeahead value={q} onChange={setQ} campaigns={campaigns} />
       </div>
 
       <select

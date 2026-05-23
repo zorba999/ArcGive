@@ -11,11 +11,22 @@ import {
   useWriteContract,
 } from "wagmi";
 import { decodeEventLog } from "viem";
-import { arcGive, CampaignMode, modeLabel } from "@/lib/contract";
+import {
+  arcGive,
+  CampaignMode,
+  modeLabel,
+  type CampaignSource,
+  composeId,
+  decimalsFor,
+  currencySymbol,
+  currencyLabel,
+} from "@/lib/contract";
+import { arcGiveEurc } from "@/lib/contracts-extra";
 import { arcTestnet } from "@/lib/arc";
 import { CATEGORIES } from "@/lib/categories";
-import { parseUsdc, formatUsdcCompact } from "@/lib/format";
+import { parseAmount, formatAmountCompact } from "@/lib/format";
 import { arcGiveAbi } from "@/lib/arcgive-abi";
+import { arcGiveErc20Abi } from "@/lib/arc-give-erc20-abi";
 import { ProgressBar } from "@/components/ProgressBar";
 
 const DAY = 24 * 60 * 60;
@@ -23,14 +34,15 @@ const DAY = 24 * 60 * 60;
 export default function NewCampaignPage() {
   const router = useRouter();
 
-  const [title, setTitle]           = useState("");
+  const [currency, setCurrency] = useState<CampaignSource>("usdc");
+  const [title, setTitle]       = useState("");
   const [standfirst, setStandfirst] = useState("");
-  const [body, setBody]             = useState("");
-  const [imageURI, setImageURI]     = useState("");
-  const [category, setCategory]     = useState<string>(CATEGORIES[0].id);
-  const [goalUsdc, setGoalUsdc]     = useState("1000");
+  const [body, setBody]         = useState("");
+  const [imageURI, setImageURI] = useState("");
+  const [category, setCategory] = useState<string>(CATEGORIES[0].id);
+  const [goalStr, setGoalStr]   = useState("1000");
   const [durationDays, setDuration] = useState("30");
-  const [mode, setMode]             = useState<0 | 1>(CampaignMode.AllOrNothing);
+  const [mode, setMode]         = useState<0 | 1>(CampaignMode.AllOrNothing);
 
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
@@ -45,9 +57,10 @@ export default function NewCampaignPage() {
     return standfirst || body;
   }, [standfirst, body]);
 
+  const dec = decimalsFor(currency);
   const goal = useMemo(() => {
-    try { return parseUsdc(goalUsdc); } catch { return 0n; }
-  }, [goalUsdc]);
+    try { return parseAmount(goalStr, dec); } catch { return 0n; }
+  }, [goalStr, dec]);
 
   const canSubmit =
     isConnected &&
@@ -64,8 +77,13 @@ export default function NewCampaignPage() {
         await switchChainAsync({ chainId: arcTestnet.id });
       }
       const deadline = BigInt(Math.floor(Date.now() / 1000) + Number(durationDays) * DAY);
+      const target: { address: `0x${string}`; abi: any } =
+        currency === "eurc"
+          ? { address: arcGiveEurc.address, abi: arcGiveEurc.abi as any }
+          : { address: arcGive.address,     abi: arcGive.abi as any };
       const h = await writeContractAsync({
-        ...arcGive,
+        address: target.address,
+        abi: target.abi,
         functionName: "createCampaign",
         args: [
           address,
@@ -87,13 +105,10 @@ export default function NewCampaignPage() {
   // Once mined, parse the CampaignCreated event for the new id and redirect.
   if (isSuccess && rcpt) {
     let newId: bigint | undefined;
+    const abi = currency === "eurc" ? arcGiveErc20Abi : arcGiveAbi;
     for (const log of rcpt.logs) {
       try {
-        const ev = decodeEventLog({
-          abi: arcGiveAbi,
-          data: log.data,
-          topics: log.topics,
-        });
+        const ev = decodeEventLog({ abi, data: log.data, topics: log.topics });
         if (ev.eventName === "CampaignCreated") {
           newId = (ev.args as any).id;
           break;
@@ -101,9 +116,11 @@ export default function NewCampaignPage() {
       } catch { /* not our log */ }
     }
     if (newId !== undefined) {
-      router.push(`/c/${newId.toString()}`);
+      router.push(`/c/${composeId(currency, newId)}`);
     }
   }
+
+  const sym = currencySymbol(currency);
 
   return (
     <div className="container-edit py-10">
@@ -117,10 +134,27 @@ export default function NewCampaignPage() {
             </h1>
             <p className="standfirst mt-3 max-w-prose">
               Lay out your campaign like a feature. Narrative metadata can be
-              edited later — the contract terms (mode, goal, deadline) are
-              immutable to protect donors.
+              edited later — the contract terms (currency, mode, goal, deadline)
+              are immutable to protect donors.
             </p>
           </div>
+
+          <Field label="Currency">
+            <div className="grid sm:grid-cols-2 gap-3">
+              <CurrencyOption
+                selected={currency === "usdc"}
+                onSelect={() => setCurrency("usdc")}
+                title="USDC"
+                body="Accept native USDC on ARC. Gas is paid in USDC; donations settle in seconds."
+              />
+              <CurrencyOption
+                selected={currency === "eurc"}
+                onSelect={() => setCurrency("eurc")}
+                title="EURC"
+                body="Accept Euro Coin (EURC) — Circle's euro-denominated stablecoin. Donors approve once, then donate."
+              />
+            </div>
+          </Field>
 
           <Field label="Title">
             <input
@@ -174,10 +208,10 @@ export default function NewCampaignPage() {
                 ))}
               </select>
             </Field>
-            <Field label="Goal (USDC)">
+            <Field label={`Goal (${currencyLabel(currency)})`}>
               <input
-                value={goalUsdc}
-                onChange={(e) => setGoalUsdc(e.target.value)}
+                value={goalStr}
+                onChange={(e) => setGoalStr(e.target.value)}
                 inputMode="decimal"
                 className="field numeric"
               />
@@ -243,6 +277,11 @@ export default function NewCampaignPage() {
               ) : (
                 <div className="halftone w-full h-full" />
               )}
+              <span
+                className="pill absolute top-3 right-3 bg-[var(--bg)]/85 backdrop-blur"
+              >
+                {currencyLabel(currency)}
+              </span>
             </div>
             <div className="p-5">
               <div className="flex items-center justify-between">
@@ -263,7 +302,7 @@ export default function NewCampaignPage() {
                 <ProgressBar raised={0n} goal={goal || 1n} segments={32} />
               </div>
               <div className="mt-3 numeric text-sm opacity-70">
-                $0 of ${formatUsdcCompact(goal)} · {modeLabel(mode)}
+                {sym}0 of {sym}{formatAmountCompact(goal, dec)} · {modeLabel(mode)}
               </div>
             </div>
           </div>
@@ -301,4 +340,10 @@ function ModeOption({
       <div className="text-sm opacity-75 mt-1">{body}</div>
     </button>
   );
+}
+
+function CurrencyOption(props: {
+  selected: boolean; onSelect: () => void; title: string; body: string;
+}) {
+  return <ModeOption {...props} />;
 }

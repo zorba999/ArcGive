@@ -4,11 +4,19 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAccount, usePublicClient } from "wagmi";
 import { useAllCampaigns } from "@/lib/hooks";
-import { fetchEventsChunked } from "@/lib/events";
+import { fetchEventsChunked, contractForSource } from "@/lib/events";
+import {
+  type CampaignSource,
+  composeId,
+  decimalsFor,
+  currencySymbol,
+} from "@/lib/contract";
 import { CampaignCard } from "@/components/CampaignCard";
-import { formatUsdc, shortAddress, formatDateTime } from "@/lib/format";
+import { AddressLabel } from "@/components/AddressLabel";
+import { formatAmount, formatDateTime } from "@/lib/format";
 
 type DonationRow = {
+  source: CampaignSource;
   campaignId: bigint;
   amount: bigint;
   message: string;
@@ -33,21 +41,27 @@ export default function MePage() {
     let cancelled = false;
     async function load() {
       try {
-        const logs = await fetchEventsChunked(client!, {
-          eventName: "DonationReceived",
-          args: { donor: address! as `0x${string}` },
-          lookbackBlocks: 270_000n, // ~36 hours @ 0.48s
-        });
+        const all: DonationRow[] = [];
+        for (const source of ["usdc", "eurc"] as CampaignSource[]) {
+          const logs = await fetchEventsChunked(client!, {
+            contract: contractForSource(source),
+            eventName: "DonationReceived",
+            args: { donor: address! as `0x${string}` },
+            lookbackBlocks: 270_000n, // ~36 hours @ 0.48s
+          });
+          for (const l of logs as any[]) {
+            all.push({
+              source,
+              campaignId: l.args.id,
+              amount:     l.args.amount,
+              message:    l.args.message ?? "",
+              timestamp:  l.args.timestamp ?? 0n,
+            });
+          }
+        }
         if (cancelled) return;
-        const rows = (logs as any[])
-          .map((l) => ({
-            campaignId: l.args.id,
-            amount:     l.args.amount,
-            message:    l.args.message ?? "",
-            timestamp:  l.args.timestamp ?? 0n,
-          }))
-          .reverse();
-        setDonations(rows);
+        all.sort((a, b) => (b.timestamp > a.timestamp ? 1 : b.timestamp < a.timestamp ? -1 : 0));
+        setDonations(all);
       } catch (e) {
         console.warn("[/me] failed to load donations:", e);
         setDonations([]);
@@ -72,7 +86,7 @@ export default function MePage() {
         <div>
           <span className="label-eyebrow">Your dashboard</span>
           <h1 className="font-serif text-4xl mt-2">
-            {shortAddress(address)}
+            <AddressLabel address={address} />
           </h1>
         </div>
         <Link href="/new" className="btn-primary">Publish a campaign</Link>
@@ -103,31 +117,36 @@ export default function MePage() {
           </p>
         ) : (
           <ol className="divide-y divide-[var(--rule-dim)] border-y border-[var(--rule-dim)]">
-            {donations.map((d, i) => (
-              <li key={i} className="py-4 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <Link
-                    href={`/c/${d.campaignId.toString()}`}
-                    className="font-serif text-lg hover:text-[var(--slug)]"
-                  >
-                    Campaign #{d.campaignId.toString()}
-                  </Link>
-                  {d.message && (
-                    <p className="font-serif italic opacity-75 mt-0.5">
-                      “{d.message}”
-                    </p>
-                  )}
-                </div>
-                <div className="text-right">
-                  <div className="font-serif text-xl numeric">
-                    ${formatUsdc(d.amount)}
+            {donations.map((d, i) => {
+              const dec = decimalsFor(d.source);
+              const sym = currencySymbol(d.source);
+              const cleanMessage = d.message.replace(/^\[anon\]\s?/, "");
+              return (
+                <li key={i} className="py-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/c/${composeId(d.source, d.campaignId)}`}
+                      className="font-serif text-lg hover:text-[var(--slug)]"
+                    >
+                      {composeId(d.source, d.campaignId)}
+                    </Link>
+                    {cleanMessage && (
+                      <p className="font-serif italic opacity-75 mt-0.5">
+                        “{cleanMessage}”
+                      </p>
+                    )}
                   </div>
-                  <div className="text-xs opacity-60 numeric">
-                    {formatDateTime(d.timestamp)}
+                  <div className="text-right">
+                    <div className="font-serif text-xl numeric">
+                      {sym}{formatAmount(d.amount, dec)}
+                    </div>
+                    <div className="text-xs opacity-60 numeric">
+                      {formatDateTime(d.timestamp)}
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ol>
         )}
       </section>

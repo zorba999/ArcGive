@@ -10,15 +10,18 @@ import {
   arcGive,
   type Campaign,
   CampaignMode,
+  decimalsFor,
+  currencySymbol,
 } from "@/lib/contract";
+import { arcGiveEurc } from "@/lib/contracts-extra";
 import { useContributions, useIsRefundable, useRefunded } from "@/lib/hooks";
-import { formatUsdc } from "@/lib/format";
+import { formatAmount } from "@/lib/format";
 
 export function RefundAction({ c }: { c: Campaign }) {
   const { address } = useAccount();
-  const { data: contributed } = useContributions(c.id, address);
-  const { data: alreadyRefunded } = useRefunded(c.id, address);
-  const { data: refundable } = useIsRefundable(c.id);
+  const { data: contributed } = useContributions(c.source, c.id, address);
+  const { data: alreadyRefunded } = useRefunded(c.source, c.id, address);
+  const { data: refundable } = useIsRefundable(c.source, c.id);
   const { writeContractAsync, isPending } = useWriteContract();
   const [hash, setHash] = useState<`0x${string}` | undefined>();
   const { isLoading: confirming, isSuccess } = useWaitForTransactionReceipt({ hash });
@@ -34,11 +37,16 @@ export function RefundAction({ c }: { c: Campaign }) {
     return null;
   }
 
+  const contract: { address: `0x${string}`; abi: any } =
+    c.source === "eurc"
+      ? { address: arcGiveEurc.address, abi: arcGiveEurc.abi as any }
+      : { address: arcGive.address,     abi: arcGive.abi as any };
+
   async function refund() {
     setErr(null);
     try {
       const h = await writeContractAsync({
-        ...arcGive,
+        ...contract,
         functionName: "refund",
         args: [c.id],
       });
@@ -49,6 +57,8 @@ export function RefundAction({ c }: { c: Campaign }) {
   }
 
   const amount = contributed as bigint;
+  const dec = decimalsFor(c.source);
+  const sym = currencySymbol(c.source);
   return (
     <div className="border border-[var(--rule)] p-5 space-y-3">
       <div className="flex items-center justify-between">
@@ -63,7 +73,7 @@ export function RefundAction({ c }: { c: Campaign }) {
       </p>
       <div className="numeric text-sm">
         Your refund:{" "}
-        <span className="font-serif text-lg">${formatUsdc(amount)}</span>
+        <span className="font-serif text-lg">{sym}{formatAmount(amount, dec)}</span>
       </div>
       <button
         onClick={refund}

@@ -1,0 +1,8 @@
+{
+  "contract": "ArcGiveComments",
+  "network": "arcTestnet",
+  "chainId": 5042002,
+  "address": "0xfa1ca0B20D5f6bc7DbC13180fCB1aB2777D97adf",
+  "deployer": "0x69B14186673888eE545DCdAF6b2806bE553acCbF",
+  "deployedAt": "2026-05-22T22:15:16.763Z"
+}

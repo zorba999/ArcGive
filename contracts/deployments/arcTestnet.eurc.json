@@ -1,0 +1,13 @@
+{
+  "contract": "ArcGiveErc20",
+  "network": "arcTestnet",
+  "chainId": 5042002,
+  "address": "0x5E9861f3FCf3096aeEe671cb93A49F8C43C66FAB",
+  "token": "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a",
+  "tokenSymbol": "EURC",
+  "tokenDecimals": 6,
+  "owner": "0x69B14186673888eE545DCdAF6b2806bE553acCbF",
+  "feeBps": 200,
+  "deployer": "0x69B14186673888eE545DCdAF6b2806bE553acCbF",
+  "deployedAt": "2026-05-22T22:15:16.763Z"
+}

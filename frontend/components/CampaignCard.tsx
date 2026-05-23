@@ -1,15 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import { type Campaign, modeShort } from "@/lib/contract";
+import {
+  type Campaign,
+  modeShort,
+  composeId,
+  decimalsFor,
+  currencyLabel,
+  currencySymbol,
+} from "@/lib/contract";
 import { categoryLabel } from "@/lib/categories";
-import { formatUsdcCompact, timeUntil } from "@/lib/format";
+import { formatAmountCompact, timeUntil } from "@/lib/format";
 import { ProgressBar } from "./ProgressBar";
 import { StatusBadge } from "./StatusBadge";
 
 export function CampaignCard({ c }: { c: Campaign }) {
+  const dec = decimalsFor(c.source);
+  const sym = currencySymbol(c.source);
   return (
     <Link
-      href={`/c/${c.id.toString()}`}
+      href={`/c/${composeId(c.source, c.id)}`}
       className="group block border border-[var(--rule)] hover:border-[var(--slug)] transition-colors"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-[var(--bg-soft)]">
@@ -28,7 +37,10 @@ export function CampaignCard({ c }: { c: Campaign }) {
         <div className="absolute left-3 top-3 flex gap-2">
           <StatusBadge campaign={c} />
         </div>
-        <div className="absolute right-3 top-3">
+        <div className="absolute right-3 top-3 flex gap-2">
+          <span className="pill bg-[var(--bg)]/85 backdrop-blur">
+            {currencyLabel(c.source)}
+          </span>
           <span className="pill bg-[var(--bg)]/85 backdrop-blur">
             {modeShort(c.mode)}
           </span>
@@ -57,8 +69,8 @@ export function CampaignCard({ c }: { c: Campaign }) {
 
         <div className="mt-3 flex items-baseline justify-between text-sm">
           <span className="numeric">
-            <span className="font-serif text-base">${formatUsdcCompact(c.raised)}</span>
-            <span className="opacity-50"> / ${formatUsdcCompact(c.goal)}</span>
+            <span className="font-serif text-base">{sym}{formatAmountCompact(c.raised, dec)}</span>
+            <span className="opacity-50"> / {sym}{formatAmountCompact(c.goal, dec)}</span>
           </span>
         </div>
       </div>
