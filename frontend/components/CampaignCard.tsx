@@ -9,7 +9,7 @@ import {
   currencySymbol,
 } from "@/lib/contract";
 import { categoryLabel } from "@/lib/categories";
-import { formatAmountCompact, timeUntil } from "@/lib/format";
+import { cleanText, formatAmountCompact, timeUntil } from "@/lib/format";
 import { ProgressBar } from "./ProgressBar";
 import { StatusBadge } from "./StatusBadge";
 
@@ -56,11 +56,11 @@ export function CampaignCard({ c }: { c: Campaign }) {
         </div>
 
         <h3 className="mt-2 font-serif text-xl leading-tight text-balance">
-          {c.title}
+          {cleanText(c.title)}
         </h3>
 
         <p className="mt-2 text-sm opacity-75 line-clamp-2">
-          {c.description}
+          {cleanText(c.description)}
         </p>
 
         <div className="mt-4">

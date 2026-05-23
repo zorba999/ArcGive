@@ -37,12 +37,26 @@ export function parseAmount(value: string, decimals: number = USDC_NATIVE_DECIMA
   return parseUnits(value.replace(/[, ]/g, "") || "0", decimals);
 }
 
-// Back-compat aliases — used by USDC-specific call sites.
+// Back-compat aliases for USDC-specific call sites.
 export const formatUsdc = (v: bigint, o?: { maximumFractionDigits?: number }) =>
   formatAmount(v, USDC_NATIVE_DECIMALS, o);
 export const formatUsdcCompact = (v: bigint) =>
   formatAmountCompact(v, USDC_NATIVE_DECIMALS);
 export const parseUsdc = (v: string) => parseAmount(v, USDC_NATIVE_DECIMALS);
+
+/**
+ * Strip em-dashes and en-dashes from arbitrary user/onchain text before
+ * rendering. Em-dashes used as a separator become commas; bare occurrences
+ * fall back to a regular hyphen-minus. Idempotent.
+ */
+export function cleanText(s: string | undefined | null): string {
+  if (!s) return "";
+  return s
+    .replace(/\s+—\s+/g, ", ")
+    .replace(/\s+–\s+/g, ", ")
+    .replace(/—/g, "-")
+    .replace(/–/g, "-");
+}
 
 export function shortAddress(addr: string): string {
   if (!addr) return "";

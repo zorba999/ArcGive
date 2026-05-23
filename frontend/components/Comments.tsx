@@ -13,11 +13,11 @@ import { type CampaignSource } from "@/lib/contract";
 import { arcGiveComments } from "@/lib/contracts-extra";
 import { fetchEventsChunked } from "@/lib/events";
 import { arcTestnet } from "@/lib/arc";
-import { formatDateTime } from "@/lib/format";
+import { cleanText, formatDateTime } from "@/lib/format";
 import { AddressLabel } from "./AddressLabel";
 import { Jazzicon } from "./Jazzicon";
 
-/** ~7 days of ARC blocks @ 0.48s — comments tend to be longer-lived than donations. */
+/** ~7 days of ARC blocks @ 0.48s, since comments are longer-lived than donations. */
 const LOOKBACK = 1_300_000n;
 
 type Comment = {
@@ -166,7 +166,7 @@ export function Comments({
                   </span>
                 </div>
                 <p className="mt-1 font-serif text-balance whitespace-pre-line">
-                  {c.body}
+                  {cleanText(c.body)}
                 </p>
               </div>
             </li>

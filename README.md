@@ -2,7 +2,7 @@
 
 > Donations, transparent by default.
 
-An onchain donation marketplace on **ARC** — Circle's stablecoin-native L1.
+An onchain donation marketplace on **ARC**, Circle's stablecoin-native L1.
 Anyone can launch a campaign for any cause and accept native **USDC**. Every
 transaction settles in seconds and is verifiable on the public ledger.
 
@@ -15,7 +15,7 @@ transaction settles in seconds and is verifiable on the public ledger.
 | **Name** | ArcGive |
 | **Category** | Payments · Social & Gaming |
 | **Network** | ARC Testnet (Chain ID `5042002`) |
-| **Live site** | TBD — Vercel deploy pending |
+| **Live site** | TBD, Vercel deploy pending |
 | **Repo** | This repo |
 | **Contracts** | ArcGive (USDC): [`0xB8B661…D2CD`](https://testnet.arcscan.app/address/0xB8B661cF8D0842EAe6d811266b013E70c26DA2CD) · ArcGiveErc20 (EURC): [`0x5E9861…6FAB`](https://testnet.arcscan.app/address/0x5E9861f3FCf3096aeEe671cb93A49F8C43C66FAB) · ArcGiveComments: [`0xfa1ca0…7adf`](https://testnet.arcscan.app/address/0xfa1ca0B20D5f6bc7DbC13180fCB1aB2777D97adf) |
 | **License** | MIT |
@@ -25,8 +25,8 @@ transaction settles in seconds and is verifiable on the public ledger.
 
 ## What it does
 
-ArcGive lets anyone publish a fundraising campaign for any cause —
-humanitarian, medical, public good, education, creators, emergency response —
+ArcGive lets anyone publish a fundraising campaign for any cause
+(humanitarian, medical, public good, education, creators, emergency response)
 and accept native **USDC** with full on-chain transparency.
 
 There are no accounts. No moderation queue. No payment processors. The
@@ -34,7 +34,7 @@ contract is the platform. Donors send USDC, the campaign vault holds it,
 the beneficiary withdraws.
 
 The protocol takes a flat **2% fee, hard-capped at 5%**, taken **once at
-withdrawal time** — donations move at 100% of face value into the vault.
+withdrawal time**, so donations move at 100% of face value into the vault.
 Refunds are automatic and trustless for *All-or-Nothing* campaigns that miss
 their goal.
 
@@ -48,24 +48,24 @@ their goal.
 2. Switch to ARC testnet (auto-prompted)
 3. Browse campaigns, pick one, donate any amount of USDC
 4. Optionally leave a public message that's stored onchain
-5. Receive a permanent receipt — your contribution is visible in the
+5. Receive a permanent receipt: your contribution is visible in the
    campaign's activity feed and explorer-verifiable forever
 
 ### For beneficiaries
 
-1. Connect a wallet — that address becomes the beneficiary
+1. Connect a wallet. That address becomes the beneficiary
 2. Publish a campaign at `/new` in a Substack-style editor (title,
    standfirst, body, image, mode, goal, deadline)
 3. Share the link
 4. Withdraw the raised funds at any time (KWYR mode) or once the goal is
    met by the deadline (AON mode)
-5. Edit narrative metadata at any time — the contract terms (mode / goal /
+5. Edit narrative metadata at any time. The contract terms (mode / goal /
    deadline) are immutable to protect donors
 
 ### Two campaign modes
 
-- **Keep what you raise** — beneficiary can withdraw at any time. No refunds.
-- **All or nothing** — Kickstarter-style. Beneficiary can only withdraw
+- **Keep what you raise**: beneficiary can withdraw at any time. No refunds.
+- **All or nothing**: Kickstarter-style. Beneficiary can only withdraw
   after the deadline if the goal is met. Otherwise donors can refund 100%
   of their contribution, automatically and trustlessly.
 
@@ -100,16 +100,16 @@ function listCampaigns(uint256, uint256) external view returns (Campaign[]);
 - `ReentrancyGuard` on every state-changing function
 - `Pausable` for emergency stop
 - Custom errors instead of revert strings (cheaper, clearer)
-- No upgradeability — what you see is what's deployed forever
+- No upgradeability: what you see is what's deployed forever
 - Hard-capped platform fee (`MAX_FEE_BPS = 500`)
-- Fee taken at withdrawal, not donation — refunds always return 100%
+- Fee taken at withdrawal, not donation, so refunds always return 100%
 
 ### Companion contracts
 
-- **ArcGiveErc20.sol** — the same shape as ArcGive, but priced in any ERC-20
+- **ArcGiveErc20.sol**: the same shape as ArcGive, but priced in any ERC-20
   (EURC, USYC, …). Donors approve once, then donate; withdraw / refund use
   `IERC20.transfer`. Deployed for EURC.
-- **ArcGiveComments.sol** — an immutable, no-storage comment log. Anyone can
+- **ArcGiveComments.sol**: an immutable, no-storage comment log. Anyone can
   `post(campaignId, body)`. The front-end indexes the `Posted` events and
   scopes them per campaign across both ledgers.
 
@@ -125,7 +125,7 @@ ArcGive
   Deployment            ✔ 2 passing
   createCampaign        ✔ 2 passing
   donate                ✔ 2 passing
-  withdraw — KWYR       ✔ 3 passing
+  withdraw KWYR         ✔ 3 passing
   AllOrNothing flow     ✔ 3 passing
   cancel + refund       ✔ 2 passing
   metadata              ✔ 1 passing
@@ -141,7 +141,7 @@ ArcGive
 ## Frontend
 
 Built on **Next.js 14**, **wagmi v2**, **viem v2**, **RainbowKit v2**. The
-aesthetic is editorial — a financial newspaper crossed with a stablecoin L1:
+aesthetic is editorial: a financial newspaper crossed with a stablecoin L1.
 serif display type, monospace numerals, halftone textures, restrained color,
 light + dark themes.
 
@@ -150,7 +150,7 @@ light + dark themes.
 - Live activity feed pulled directly from `DonationReceived` events
 - Marquee ticker streaming real onchain donations across **both ledgers** (USDC + EURC)
 - Live ARC block height in the masthead
-- ENS resolution for every address (via mainnet read transport — no chain switch)
+- ENS resolution for every address (via mainnet read transport, no chain switch)
 - Per-address Jazzicon avatars (deterministic, no external service)
 - 40-segment goal progress with milestone ticks
 - Search typeahead with fuzzy matching on title, body, and category
@@ -167,7 +167,7 @@ light + dark themes.
 
 ## Brand identity
 
-The mark is a **19th-century editorial asterism** — eight hairline arms with
+The mark is a **19th-century editorial asterism**: eight hairline arms with
 a pinned compass-pivot center. One arm is rendered in warm tan/gold (the
 brass slug) as a single concession to color, like a wood-type composition
 with one ornament dropped in.
@@ -229,7 +229,7 @@ contract address automatically.
 
 ### Environment variables
 
-`contracts/.env` (Hardhat — gitignored):
+`contracts/.env` (Hardhat, gitignored):
 
 ```ini
 PRIVATE_KEY=0x...
@@ -237,7 +237,7 @@ ARC_TESTNET_RPC_URL=https://rpc.testnet.arc.network
 DEFAULT_FEE_BPS=200
 ```
 
-`frontend/.env.local` (Next.js — safe to commit):
+`frontend/.env.local` (Next.js, safe to commit):
 
 ```ini
 NEXT_PUBLIC_CONTRACT_ADDRESS=0xB8B661cF8D0842EAe6d811266b013E70c26DA2CD
@@ -257,7 +257,7 @@ vercel
 # Set the NEXT_PUBLIC_* vars in the Vercel dashboard.
 ```
 
-The build is standard Next.js — no special config needed beyond the env vars
+The build is standard Next.js, no special config needed beyond the env vars
 above and the `frontend` working directory.
 
 ---

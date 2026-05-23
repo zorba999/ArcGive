@@ -134,7 +134,7 @@ export default function NewCampaignPage() {
             </h1>
             <p className="standfirst mt-3 max-w-prose">
               Lay out your campaign like a feature. Narrative metadata can be
-              edited later — the contract terms (currency, mode, goal, deadline)
+              edited later. The contract terms (currency, mode, goal, deadline)
               are immutable to protect donors.
             </p>
           </div>
@@ -151,7 +151,7 @@ export default function NewCampaignPage() {
                 selected={currency === "eurc"}
                 onSelect={() => setCurrency("eurc")}
                 title="EURC"
-                body="Accept Euro Coin (EURC) — Circle's euro-denominated stablecoin. Donors approve once, then donate."
+                body="Accept Euro Coin (EURC), Circle's euro-denominated stablecoin. Donors approve once, then donate."
               />
             </div>
           </Field>
@@ -261,7 +261,7 @@ export default function NewCampaignPage() {
             </button>
             {isSuccess && (
               <span className="label-eyebrow" style={{ color: "var(--accent)" }}>
-                Published — redirecting…
+                Published. Redirecting…
               </span>
             )}
           </div>

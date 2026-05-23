@@ -15,6 +15,7 @@ import {
 } from "@/lib/contract";
 import { categoryLabel } from "@/lib/categories";
 import {
+  cleanText,
   formatAmount,
   formatAmountCompact,
   timeUntil,
@@ -87,7 +88,7 @@ export default function CampaignPage() {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-10">
-        {/* Left — body */}
+        {/* Left: body */}
         <div className="lg:col-span-8">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             <StatusBadge campaign={c} />
@@ -103,7 +104,7 @@ export default function CampaignPage() {
           </div>
 
           <h1 className="font-serif text-4xl md:text-5xl leading-[1.05] tracking-tight text-balance">
-            {c.title}
+            {cleanText(c.title)}
           </h1>
 
           {c.imageURI && (
@@ -119,7 +120,7 @@ export default function CampaignPage() {
             </div>
           )}
 
-          <div className="standfirst mt-7 whitespace-pre-line">{c.description}</div>
+          <div className="standfirst mt-7 whitespace-pre-line">{cleanText(c.description)}</div>
 
           <div className="mt-10 border-t border-[var(--rule-dim)] pt-6 grid md:grid-cols-3 gap-8">
             <div className="md:col-span-2">
@@ -149,7 +150,7 @@ export default function CampaignPage() {
           </div>
         </div>
 
-        {/* Right — sidebar */}
+        {/* Right: sidebar */}
         <aside className="lg:col-span-4 space-y-5">
           <div className="border border-[var(--rule)] p-5">
             <div className="space-y-1">

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "ArcGive — Donations, transparent by default.";
+export const alt = "ArcGive · Donations, transparent by default.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -80,7 +80,7 @@ export default function OG() {
               maxWidth: 900,
             }}
           >
-            An onchain donation marketplace on ARC — Circle's stablecoin-native L1.
+            An onchain donation marketplace on ARC, Circle's stablecoin-native L1.
           </div>
         </div>
 

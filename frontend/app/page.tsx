@@ -64,7 +64,7 @@ export default function HomePage() {
               </h1>
               <p className="standfirst mt-5 max-w-prose">
                 An onchain donation marketplace on{" "}
-                <span className="font-serif not-italic">ARC</span> — Circle's
+                <span className="font-serif not-italic">ARC</span>, Circle's
                 stablecoin-native L1. Anyone can launch a campaign for any
                 cause and accept native USDC. Every transaction settles in
                 seconds and is verifiable on the public ledger.

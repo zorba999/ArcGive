@@ -2,7 +2,7 @@
   "name": "arcgive",
   "version": "0.1.0",
   "private": true,
-  "description": "ArcGive — onchain donation marketplace on ARC testnet (USDC-native).",
+  "description": "ArcGive: onchain donation marketplace on ARC testnet (USDC-native).",
   "scripts": {
     "dev": "npm --workspace frontend run dev",
     "build": "npm --workspace frontend run build",

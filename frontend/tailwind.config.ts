@@ -28,7 +28,7 @@ const config: Config = {
           dim: "rgba(14,14,12,0.18)",
         },
         slug: {
-          DEFAULT: "#B98A4B", // warm tan/gold — the brass slug
+          DEFAULT: "#B98A4B", // warm tan/gold, the brass slug
           soft: "#D4AC7B",
         },
         accent: {

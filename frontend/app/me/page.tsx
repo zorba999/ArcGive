@@ -13,7 +13,7 @@ import {
 } from "@/lib/contract";
 import { CampaignCard } from "@/components/CampaignCard";
 import { AddressLabel } from "@/components/AddressLabel";
-import { formatAmount, formatDateTime } from "@/lib/format";
+import { cleanText, formatAmount, formatDateTime } from "@/lib/format";
 
 type DonationRow = {
   source: CampaignSource;
@@ -132,7 +132,7 @@ export default function MePage() {
                     </Link>
                     {cleanMessage && (
                       <p className="font-serif italic opacity-75 mt-0.5">
-                        “{cleanMessage}”
+                        “{cleanText(cleanMessage)}”
                       </p>
                     )}
                   </div>

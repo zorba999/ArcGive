@@ -161,7 +161,7 @@ export function DonateForm({
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
           maxLength={240}
-          placeholder="A note for the public ledger — kept forever."
+          placeholder="A note for the public ledger, kept forever."
           className="field font-serif italic"
         />
       </div>
@@ -215,7 +215,7 @@ export function DonateForm({
       <p className="text-xs opacity-60 numeric">
         {isEurc
           ? "EURC donations require a one-time approval for this contract before the first donation."
-          : "Settles in seconds on ARC. Fee taken at withdrawal, not now — 100% of your donation moves into the vault."}
+          : "Settles in seconds on ARC. Fee taken at withdrawal, not now. 100% of your donation moves into the vault."}
       </p>
     </form>
   );

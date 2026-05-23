@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Search } from "lucide-react";
 import type { Campaign } from "@/lib/contract";
 import { categoryLabel } from "@/lib/categories";
+import { cleanText } from "@/lib/format";
 
 /**
  * Fuzzy substring scorer. Higher = better match. Match on title weighted
@@ -138,7 +139,7 @@ export function SearchTypeahead({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="font-serif text-sm leading-tight truncate">
-                  {c.title}
+                  {cleanText(c.title)}
                 </div>
                 <div className="flex items-center gap-2 mt-0.5 text-xs opacity-60">
                   <span>{categoryLabel(c.category)}</span>

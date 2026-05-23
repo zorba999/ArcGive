@@ -1,5 +1,5 @@
 /**
- * ArcGive — editorial asterism mark.
+ * ArcGive editorial asterism mark.
  *
  * Eight hairline arms with a pinned compass-pivot center. One arm is rendered
  * in warm tan/gold (the "brass slug") as a single concession to color.
@@ -10,7 +10,7 @@
  */
 export type LogoProps = {
   size?: number;
-  /** 0..7 — which arm gets the slug color. Defaults to 1 (1 o'clock). */
+  /** 0..7: which arm gets the slug color. Defaults to 1 (1 o'clock). */
   slugIndex?: number;
   /** stroke width of the arms, in the 100-unit coordinate space. */
   stroke?: number;

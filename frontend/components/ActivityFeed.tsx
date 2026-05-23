@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePublicClient } from "wagmi";
 import { type CampaignSource, decimalsFor, currencySymbol } from "@/lib/contract";
-import { formatAmount, formatDateTime } from "@/lib/format";
+import { cleanText, formatAmount, formatDateTime } from "@/lib/format";
 import { fetchEventsChunked, contractForSource } from "@/lib/events";
 import { Jazzicon } from "./Jazzicon";
 import { AddressLabel } from "./AddressLabel";
@@ -109,7 +109,7 @@ export function ActivityFeed({
               </div>
               {cleanMessage && (
                 <p className="mt-1 font-serif italic opacity-85 text-balance">
-                  “{cleanMessage}”
+                  “{cleanText(cleanMessage)}”
                 </p>
               )}
             </div>

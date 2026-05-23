@@ -1,7 +1,7 @@
 import { defineChain } from "viem";
 
 /**
- * ARC Testnet — Circle's stablecoin-native L1.
+ * ARC Testnet: Circle's stablecoin-native L1.
  * USDC is the native gas token (18 decimals at the native-balance interface,
  * 6 decimals via the ERC-20 interface at the canonical USDC address).
  */

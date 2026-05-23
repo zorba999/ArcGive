@@ -8,7 +8,7 @@ import {
   currencySymbol,
   decimalsFor,
 } from "@/lib/contract";
-import { formatAmount, formatDateTime } from "@/lib/format";
+import { cleanText, formatAmount, formatDateTime } from "@/lib/format";
 import { fetchEventsChunked, contractForSource } from "@/lib/events";
 import { AddressLabel } from "./AddressLabel";
 
@@ -21,7 +21,7 @@ type Donation = {
   timestamp: bigint;
 };
 
-/** ~12 hours of ARC blocks @ 0.48s — comfortably covers recent activity. */
+/** ~12 hours of ARC blocks @ 0.48s, comfortably covering recent activity. */
 const LOOKBACK = 90_000n;
 
 export function Marquee() {
@@ -107,7 +107,7 @@ export function Marquee() {
                       <span className="opacity-50"> → {composeId(d.source, d.id)}</span>
                     </>
                   ) : (
-                    <span className="opacity-60 italic font-serif">{d.message}</span>
+                    <span className="opacity-60 italic font-serif">{cleanText(d.message)}</span>
                   )}
                 </span>
               </span>

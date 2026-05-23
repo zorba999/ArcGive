@@ -7,7 +7,7 @@ export function BlockHeight() {
   if (isError || data === undefined) {
     return (
       <span className="numeric text-xs opacity-50">
-        block <span className="tabular-nums">—</span>
+        block <span className="tabular-nums">···</span>
       </span>
     );
   }

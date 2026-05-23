@@ -25,7 +25,7 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "ArcGive — Donations, transparent by default.",
+    default: "ArcGive · Donations, transparent by default.",
     template: "%s · ArcGive",
   },
   description:
